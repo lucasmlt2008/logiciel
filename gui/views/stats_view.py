@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from collections import defaultdict
+from datetime import datetime
 
 class StatsView(ttk.Frame):
     def __init__(self, parent, order_manager):
@@ -59,6 +60,7 @@ class StatsView(ttk.Frame):
             self.items_tree.insert('', 'end', values=(item, total))
         
         # Update daily tree
-        for date in sorted(total_by_day.keys()):
+        # Tri chronologique (les dates sont au format jj/mm/aaaa)
+        for date in sorted(total_by_day.keys(), key=lambda d: datetime.strptime(d, "%d/%m/%Y")):
             for item, total in sorted(total_by_day[date].items()):
                 self.daily_tree.insert('', 'end', values=(date, item, total))

@@ -24,6 +24,17 @@ Ce programme permet de gérer les commandes d'une entreprise avec une interface 
    - Windows : `lancer_programme.bat`
    - Linux/Mac : `lancer_programme.sh`
 
+### Linux (Mint, Ubuntu, Debian) avec raccourci sur le Bureau
+
+Dans un terminal, depuis le dossier du programme :
+
+```bash
+bash installer_linux.sh
+```
+
+Le script installe les dépendances (`python3-tk`, `python3-venv`, `ttkthemes`)
+et crée un raccourci « Gestionnaire de Commandes » sur le Bureau et dans le menu.
+
 ## Utilisation
 
 ### Ajouter un Client
@@ -51,8 +62,14 @@ Ce programme permet de gérer les commandes d'une entreprise avec une interface 
 - Allez dans l'onglet "Totaux par Objet"
 - Affiche la somme des quantités pour chaque objet commandé
 
+### Exporter en fichier texte
+
+- Dans l'onglet "Liste & Modification", cliquez sur "Exporter en texte..."
+- Choisissez l'emplacement : le fichier contient toutes les commandes classées par jour,
+  puis les totaux par article
+
 ## Données
 
-- Les données sont automatiquement sauvegardées dans `commandes.json`
+- Les données sont automatiquement sauvegardées dans `~/.gestionnaire_commandes/orders.json` (dossier personnel de l'utilisateur)
 - La sauvegarde se fait à chaque ajout de client
 - Les données sont automatiquement chargées au démarrage

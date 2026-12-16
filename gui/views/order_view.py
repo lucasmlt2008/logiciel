@@ -6,6 +6,7 @@ class OrderView(ttk.Frame):
     def __init__(self, parent, order_manager):
         super().__init__(parent)
         self.order_manager = order_manager
+        self._items = {}  # iid du Treeview -> (article, quantité)
         self._init_ui()
         
     def _init_ui(self):
@@ -65,7 +66,8 @@ class OrderView(ttk.Frame):
             messagebox.showerror("Erreur", "La quantité doit être un nombre positif")
             return
             
-        self.items_tree.insert('', 'end', values=(item, quantity))
+        # On garde les valeurs Python à part : Tk convertit "007" en 7 dans values
+        self._items[self.items_tree.insert('', 'end', values=(item, quantity))] = (item, quantity)
         self.item_var.set('')
         self.quantity_var.set('')
     
@@ -86,9 +88,9 @@ class OrderView(ttk.Frame):
             return
             
         items = {}
-        for item in self.items_tree.get_children():
-            values = self.items_tree.item(item)['values']
-            items[values[0]] = values[1]
+        for iid in self.items_tree.get_children():
+            article, qty = self._items[iid]
+            items[article] = items.get(article, 0) + qty
             
         if not items:
             messagebox.showerror("Erreur", "Veuillez ajouter au moins un article")
@@ -105,3 +107,4 @@ class OrderView(ttk.Frame):
         self.quantity_var.set('')
         for item in self.items_tree.get_children():
             self.items_tree.delete(item)
+        self._items.clear()

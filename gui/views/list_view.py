@@ -1,5 +1,7 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+import os
+from datetime import datetime
+from tkinter import ttk, messagebox, filedialog
 
 class ListView(ttk.Frame):
     def __init__(self, parent, order_manager):
@@ -26,8 +28,10 @@ class ListView(ttk.Frame):
         
         ttk.Button(mod_frame, text="Modifier heure", 
                   command=self._modify_hour).pack(side='left', padx=5)
-        ttk.Button(mod_frame, text="Supprimer commande", 
+        ttk.Button(mod_frame, text="Supprimer commande",
                   command=self._delete_order).pack(side='left', padx=5)
+        ttk.Button(mod_frame, text="Exporter en texte...",
+                  command=self._export_text).pack(side='right', padx=5)
         
         pass # Le rafraîchissement est géré par la classe App
     
@@ -63,6 +67,23 @@ class ListView(ttk.Frame):
         self.refresh_list() # Utiliser la méthode publique
         messagebox.showinfo("Succès", "Heure modifiée")
     
+    def _export_text(self):
+        path = filedialog.asksaveasfilename(
+            title="Exporter les commandes",
+            defaultextension=".txt",
+            initialdir=os.path.expanduser("~"),
+            initialfile=f"commandes_{datetime.now().strftime('%Y-%m-%d')}.txt",
+            filetypes=[("Fichier texte", "*.txt"), ("Tous les fichiers", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            self.order_manager.export_text(path)
+        except OSError as e:
+            messagebox.showerror("Erreur", f"Impossible d'écrire le fichier :\n{e}")
+            return
+        messagebox.showinfo("Succès", f"Commandes exportées dans :\n{path}")
+
     def _delete_order(self):
         selection = self.orders_tree.selection()
         if not selection:

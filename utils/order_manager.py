@@ -21,7 +21,7 @@ class OrderManager:
 
     def load_orders(self):
         try:
-            with open(self.data_file, 'r') as f:
+            with open(self.data_file, 'r', encoding='utf-8') as f:
                 self.orders = json.load(f)
         except FileNotFoundError:
             self.orders = []
@@ -36,8 +36,8 @@ class OrderManager:
         # donc les données sont déjà des chaînes de caractères.
         # Nous allons ajouter un bloc try/except pour une meilleure robustesse.
         try:
-            with open(self.data_file, 'w') as f:
-                json.dump(self.orders, f, indent=2)
+            with open(self.data_file, 'w', encoding='utf-8') as f:
+                json.dump(self.orders, f, indent=2, ensure_ascii=False)
         except Exception as e:
             print(f"Erreur lors de la sauvegarde des commandes: {e}")
             # Optionnel: afficher un message d'erreur à l'utilisateur si c'est une application GUI
@@ -67,6 +67,38 @@ class OrderManager:
     
     def get_orders(self):
         return self.orders
+
+    def export_text(self, path):
+        """Écrit toutes les commandes et les totaux dans un fichier texte lisible."""
+        totals = {}
+        lines = [
+            "GESTIONNAIRE DE COMMANDES",
+            f"Export du {datetime.now().strftime('%d/%m/%Y à %H:%M')}",
+            "=" * 50,
+            "",
+        ]
+        current_date = None
+        for order in self.orders:
+            if order['date'] != current_date:
+                current_date = order['date']
+                lines += [f"--- {current_date} ---", ""]
+            lines.append(f"{order['hour']:02d}h  {order['name']}")
+            for item, qty in order['items'].items():
+                lines.append(f"      - {item} : {qty}")
+                totals[item] = totals.get(item, 0) + qty
+            lines.append("")
+        if not self.orders:
+            lines += ["Aucune commande.", ""]
+        lines += ["=" * 50, "TOTAUX PAR ARTICLE", ""]
+        for item, qty in sorted(totals.items()):
+            lines.append(f"  {item} : {qty}")
+        lines += [
+            "",
+            f"Nombre de commandes : {len(self.orders)}",
+            f"Nombre total d'articles : {sum(totals.values())}",
+        ]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write("\n".join(lines) + "\n")
     
     def _sort_orders(self):
         self.orders.sort(key=lambda x: (
